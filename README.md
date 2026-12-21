@@ -151,8 +151,10 @@ Android проверяет подпись каждого APK, поэтому п�
 ### Выпуск версии
 
 1. Поднимите `versionCode` и `versionName` в `app/build.gradle.kts` и добавьте раздел в [`CHANGELOG.md`](CHANGELOG.md).
-2. Поставьте тег `vX.Y.Z` и отправьте его: `git tag v1.1.0 && git push origin v1.1.0`.
-3. GitHub Actions прогонит тесты, соберёт APK и опубликует релиз с описанием из `CHANGELOG.md`.
+2. Опубликуйте релиз с тегом `vX.Y.Z` (номер — тот же, что в `versionName`) одним из способов:
+   - отправьте тег: `git tag v1.1.0 && git push origin v1.1.0` — релиз с описанием из `CHANGELOG.md` создастся сам;
+   - или создайте релиз на GitHub: *Releases → Draft a new release*.
+3. GitHub Actions прогонит тесты, соберёт APK и приложит его к релизу.
 
 Без своего ключа APK подписывается отладочным ключом сборщика, и новую версию нельзя поставить поверх старой без
 удаления. Чтобы обновления ставились поверх, добавьте в *Settings → Secrets and variables → Actions* секреты
