@@ -101,18 +101,25 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            # The release was created on github.com: just attach the APK.
-            gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
-          else
-            # A pushed tag: create the release, with this version's section of CHANGELOG.md
-            # and the install instructions as notes.
+          # Notes: this version's section of CHANGELOG.md plus the install instructions.
+          make_notes() {
             awk -v v="$VERSION" '
               index($0, "## " v) == 1 { found = 1; next }
               found && /^## / { exit }
               found { print }
             ' CHANGELOG.md > notes.md
             cat .github/release-footer.md >> notes.md
+          }
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            # The release was created on github.com: attach the APK, and fill in empty notes.
+            gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
+              make_notes
+              gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            fi
+          else
+            # A pushed tag: create the release.
+            make_notes
             gh release create "$GITHUB_REF_NAME" dist/*.apk \
               --title "Easy Share $VERSION" \
               --notes-file notes.md \
